@@ -489,6 +489,7 @@ MQCSP_CURRENT_LENGTH = MQCSP_LENGTH_1
 # Authentication Types
 MQCSP_AUTH_NONE = 0
 MQCSP_AUTH_USER_ID_AND_PWD = 1
+MQCSP_AUTH_USER_ID_ONLY = 2
 
 ##################################################################
 # Values Related to MQCNO Structure                              #

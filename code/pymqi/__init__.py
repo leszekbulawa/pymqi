@@ -1711,15 +1711,15 @@ class QueueManager(object):
         password = kwargs.get('password')
 
         if user:
-            # We check for None because password can be an empty string
-            if password is None:
-                raise ValueError('Password must not be None if user is provided')
-
-            if not (isinstance(user, (str, bytes)) and isinstance(password, (str, bytes))):
-                raise ValueError('Both user and password must be instances of str or bytes')
+            if not isinstance(user, (str, bytes)):
+                raise ValueError('User must be instance of str or bytes')
 
             user_password['user'] = ensure_bytes(user, 'utf-8')
-            user_password['password'] = ensure_bytes(password, 'utf-8')
+            
+            if password is not None:
+                if not isinstance(password, (str, bytes)):
+                    raise ValueError('Password must be instance of str or bytes')
+                user_password['password'] = ensure_bytes(password, 'utf-8')
 
         if 'cd' in kwargs:
             cd = kwargs['cd']

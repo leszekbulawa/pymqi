@@ -365,16 +365,29 @@ static PyObject * pymqe_MQCONNX(PyObject *self, PyObject *args) {
     PyObject *user = PyDict_GetItemString(user_password, "user");
     PyObject *password = PyDict_GetItemString(user_password, "password");
 
-    csp.AuthenticationType = MQCSP_AUTH_USER_ID_AND_PWD;
-    csp.CSPUserIdPtr = Py23BytesOrText_AsStringAndSize(user, &csp.CSPUserIdLength);
-    csp.CSPPasswordPtr = Py23BytesOrText_AsStringAndSize(password, &csp.CSPPasswordLength);
-    if ((csp.CSPUserIdPtr == NULL && user!= NULL) || (csp.CSPPasswordPtr == NULL && password != NULL)) {
-      PyErr_Format(ErrorObj, "Failed to parse user/password. Check they are bytes or string.");
-      return NULL;
+    if (user != NULL && password != NULL) {
+      csp.AuthenticationType = MQCSP_AUTH_USER_ID_AND_PWD;
+      csp.CSPUserIdPtr = Py23BytesOrText_AsStringAndSize(user, &csp.CSPUserIdLength);
+      csp.CSPPasswordPtr = Py23BytesOrText_AsStringAndSize(password, &csp.CSPPasswordLength);
+      if (csp.CSPUserIdPtr == NULL || csp.CSPPasswordPtr == NULL) {
+        PyErr_Format(ErrorObj, "Failed to parse user/password. Check they are bytes or string.");
+        return NULL;
+      }
+    }
+    else if (user != NULL && password == NULL) {
+      csp.AuthenticationType = MQCSP_AUTH_USER_ID_ONLY;
+      csp.CSPUserIdPtr = Py23BytesOrText_AsStringAndSize(user, &csp.CSPUserIdLength);
+      if (csp.CSPUserIdPtr == NULL) {
+        PyErr_Format(ErrorObj, "Failed to parse user. Check it is bytes or string.");
+        return NULL;
+      }
     }
     else {
-      cno.SecurityParmsPtr = &csp;
+      PyErr_Format(ErrorObj, "Invalid authentication parameters.");
+      return NULL;
     }
+    
+    cno.SecurityParmsPtr = &csp;
   }
 
   if(mqcd) {
